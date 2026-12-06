@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Workout | Gym Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='history.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='add_workout.css') }}">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Gym Tracker</div>
+
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/history">History</a>
+            <a href="/add_workout" class="active">Add Workout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <h1>Log Your Workout</h1>
+        <p class="subtitle">
+            Create a workout or record a new exercise set.
+        </p>
+
+        <div class="form-grid">
+
+            <div class="form-card">
+                <h2>Add Workout</h2>
+                <p class="subtitle">
+                    Create a new training session.
+                </p>
+
+                <form method="POST" action="/add_workout">
+
+                    <label>Workout Name</label>
+                    <input type="text" name="name"
+                           placeholder="Push Day"
+                           maxlength="128" required>
+
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+
+                    <label>Duration (minutes)</label>
+                    <input type="number" name="duration"
+                           min="0" placeholder="60">
+
+                    <label>Notes</label>
+                    <textarea name="notes"
+                              placeholder="Optional notes"></textarea>
+
+                    <button type="submit">Create Workout</button>
+
+                </form>
+            </div>
+
+            <div class="form-card">
+                <h2>Add Set</h2>
+                <p class="subtitle">
+                    Record a set in your workout.
+                </p>
+
+                <form method="POST" action="/add_set">
+
+                    <label>Workout</label>
+                    <select name="workout_id" required>
+                        {% for workout in workouts %}
+                        <option value="{{ workout[0] }}">
+                            {{ workout[1] }} - {{ workout[2] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Exercise</label>
+                    <select name="exercise_id" required>
+                        {% for exercise in exercises %}
+                        <option value="{{ exercise[0] }}">
+                            {{ exercise[1] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Repetitions</label>
+                    <input type="number" name="reps"
+                           min="0" required placeholder="8">
+
+                    <label>Weight (lbs)</label>
+                    <input type="number" name="weight"
+                           min="0" max="9999.99" step="0.01"
+                           required placeholder="185">
+
+                    <button type="submit">Add Set</button>
+
+                </form>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

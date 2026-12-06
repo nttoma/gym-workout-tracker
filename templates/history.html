@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout History | Gym Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='history.css') }}">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Gym Tracker</div>
+
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/add_workout">Add Workout</a>
+            <a href="/history" class="active">History</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <h1>Workout History</h1>
+        <p class="subtitle">
+            Review your previous training sessions.
+        </p>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Total Workouts</p>
+                <h2>{{ workouts | length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Latest Workout</p>
+                <h2>
+                    {% if workouts %}
+                        {{ workouts[0][2].strftime('%b %d, %Y') }}
+                    {% else %}
+                        None
+                    {% endif %}
+                </h2>
+            </div>
+
+        </div>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workout</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Notes</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for workout in workouts %}
+                    <tr>
+                        <td><strong>{{ workout[1] }}</strong></td>
+
+                        <td>{{ workout[2].strftime('%b %d, %Y') }}</td>
+
+                        <td>
+                            {% if workout[3] is not none %}
+                                {{ workout[3] }} min
+                            {% else %}
+                                Not recorded
+                            {% endif %}
+                        </td>
+
+                        <td class="notes">
+                            {{ workout[4] or 'No notes' }}
+                        </td>
+
+                        <td>
+                            <a class="view-button"
+                               href="/workout/{{ workout[0] }}">
+                                View &rarr;
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            No workouts found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="footer-text">
+            Showing {{ workouts | length }} workout sessions
+        </p>
+
+    </main>
+
+</body>
+</html>
