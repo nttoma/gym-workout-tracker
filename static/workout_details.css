@@ -1,0 +1,217 @@
+/* Workout Details page. Loaded after history.css, which provides the
+   navbar, .container, .stats/.stat-card, .table-container and .view-button. */
+
+.back-link {
+    display: inline-block;
+    color: #9ca3af;
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.back-link:hover {
+    color: #4ade80;
+}
+
+.subtitle {
+    margin-bottom: 8px;
+}
+
+.workout-notes {
+    color: #9ca3af;
+    font-size: 14px;
+    margin: 0 0 30px;
+}
+
+/* One card per exercise */
+.exercise-card {
+    margin-bottom: 28px;
+    scroll-margin-top: 20px;  /* breathing room when jumped to via #ex-<id> */
+}
+
+.exercise-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.exercise-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #f3f4f6;
+}
+
+.set-count {
+    margin-left: auto;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+/* Muscle-group pill */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid #4ade80;
+    border-radius: 999px;
+    color: #4ade80;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Fixed column widths so tables line up across exercise cards */
+.exercise-card th:nth-child(1) { width: 15%; }
+.exercise-card th:nth-child(2) { width: 20%; }
+.exercise-card th:nth-child(3) { width: 30%; }
+
+.empty-row {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* No exercises at all */
+.empty-state {
+    background-color: #1b2028;
+    border: 1px solid #303640;
+    border-radius: 10px;
+    padding: 28px;
+    margin-bottom: 28px;
+    color: #9ca3af;
+}
+
+.empty-state p {
+    margin: 0 0 16px;
+}
+
+.add-set-link {
+    margin-top: 4px;
+}
+
+/* Flash messages */
+.flash {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    border: 1px solid;
+    font-size: 14px;
+}
+
+.flash.success {
+    background-color: #1b2028;
+    border-color: #4ade80;
+    color: #4ade80;
+}
+
+.flash.error {
+    background-color: #1b2028;
+    border-color: #f87171;
+    color: #f87171;
+}
+
+/* Row actions */
+.btn-edit {
+    display: inline-block;
+    background-color: #234533;
+    color: #4ade80;
+    padding: 7px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.btn-edit:hover {
+    background-color: #4ade80;
+    color: #101318;
+}
+
+/* Red outline, filled on hover */
+.btn-delete {
+    background: transparent;
+    color: #f87171;
+    border: 1px solid #f87171;
+    border-radius: 6px;
+    padding: 6px 13px;  /* 1px less than .btn-edit to make up for the border */
+    margin: 0 0 0 8px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: normal;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-delete:hover {
+    background-color: #f87171;
+    color: #101318;
+}
+
+/* Inline forms in table rows: no column layout */
+.inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.btn-save {
+    background-color: #4ade80;
+    color: #101318;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-save:hover {
+    background-color: #86efac;
+}
+
+.btn-cancel {
+    color: #9ca3af;
+    font-size: 14px;
+    margin-left: 10px;
+    text-decoration: none;
+}
+
+.btn-cancel:hover {
+    color: #f3f4f6;
+}
+
+/* Edit row */
+.edit-row,
+.edit-row:hover {
+    background-color: #242a33;
+}
+
+.set-input {
+    width: 100px;
+    padding: 7px 10px;
+    background-color: #101318;
+    color: #f3f4f6;
+    border: 1px solid #303640;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color-scheme: dark;
+}
+
+.set-input:focus {
+    outline: none;
+    border-color: #4ade80;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.15);
+}
+
+.unit {
+    color: #9ca3af;
+    margin-left: 6px;
+}
+
+@media (max-width: 600px) {
+    .set-count {
+        margin-left: 0;
+        width: 100%;
+    }
+}

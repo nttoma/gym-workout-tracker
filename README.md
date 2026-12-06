@@ -84,7 +84,9 @@ All four accounts use the password `GymDemo2026!`.
 | /history | Workout history |
 | /add_workout | Create workouts |
 | /add_set | Record exercise sets |
-| /workout/<workout_id> | Workout details (planned) |
+| /workout/<workout_id> | Workout details |
+| /workout/<workout_id>/set/update | Update a set (POST) |
+| /workout/<workout_id>/set/delete | Delete a set (POST) |
 
 ## Development Guidelines
 
@@ -117,6 +119,6 @@ All four accounts use the password `GymDemo2026!`.
 - [x] Add exercises and sets
 - [x] User data isolation
 - [ ] Dashboard
-- [ ] Workout details
-- [ ] Update and delete operations
+- [x] Workout details
+- [x] Update and delete operations
 - [ ] Final integration testing

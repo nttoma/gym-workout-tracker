@@ -1,0 +1,230 @@
+{# Format a number with thousands separators and no trailing zeros: 9210.00 -> 9,210 / 177.50 -> 177.5 -#}
+{% macro num(value) -%}
+    {{ '{:,.2f}'.format(value).rstrip('0').rstrip('.') }}
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ workout[1] }} | Gym Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='history.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='workout_details.css') }}">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Gym Tracker</div>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/history" class="active">History</a>
+            <a href="/add_workout">Add Workout</a>
+
+            <span class="user-name">
+                {{ session['user_name'] }}
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="logout-form">
+
+                <button type="submit">Logout</button>
+
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <a class="back-link" href="/history">&larr; Back to History</a>
+
+        <h1>{{ workout[1] }}</h1>
+
+        <p class="subtitle">
+            {{ workout[2].strftime('%b %d, %Y') }}
+            &middot;
+            {% if workout[3] is not none %}
+                {{ workout[3] }} min
+            {% else %}
+                Not recorded
+            {% endif %}
+        </p>
+
+        <p class="workout-notes">
+            {{ workout[4] or 'No notes' }}
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Exercises</p>
+                <h2>{{ stats.exercise_count }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Sets</p>
+                <h2>{{ stats.total_sets }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Volume</p>
+                <h2>{{ num(stats.total_volume) }} lbs</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Duration</p>
+                <h2>
+                    {% if workout[3] is not none %}
+                        {{ workout[3] }} min
+                    {% else %}
+                        Not recorded
+                    {% endif %}
+                </h2>
+            </div>
+
+        </div>
+
+        {% for ex in exercises %}
+
+        <section class="exercise-card" id="ex-{{ ex.exercise_id }}">
+
+            <div class="exercise-header">
+                <h2>{{ ex.name }}</h2>
+                <span class="badge">{{ ex.muscle_group }}</span>
+                <span class="set-count">
+                    {{ ex.sets | length }} {{ 'set' if ex.sets | length == 1 else 'sets' }}
+                </span>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Set</th>
+                            <th>Reps</th>
+                            <th>Weight</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for s in ex.sets %}
+
+                        {% if edit_exercise == ex.exercise_id and edit_set == s.set_number %}
+
+                        {# Edit row: the form sits in the Actions cell and the
+                           inputs in the other cells join it via form="edit-set" #}
+                        <tr class="edit-row">
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <input type="number" name="reps" form="edit-set"
+                                       class="set-input" aria-label="Reps"
+                                       min="0" max="1000" step="1"
+                                       value="{{ s.reps }}" required autofocus>
+                            </td>
+
+                            <td>
+                                <input type="number" name="weight" form="edit-set"
+                                       class="set-input" aria-label="Weight (lbs)"
+                                       min="0" max="9999.99" step="0.01"
+                                       value="{{ s.weight }}" required>
+                                <span class="unit">lbs</span>
+                            </td>
+
+                            <td>
+                                <form id="edit-set" method="POST"
+                                      action="{{ url_for('update_set', workout_id=workout[0]) }}"
+                                      class="inline-form">
+                                    <input type="hidden" name="exercise_id" value="{{ ex.exercise_id }}">
+                                    <input type="hidden" name="set_number" value="{{ s.set_number }}">
+                                    <button type="submit" class="btn-save">Save</button>
+                                </form>
+                                <a class="btn-cancel"
+                                   href="{{ url_for('workout_details', workout_id=workout[0], _anchor='ex-' ~ ex.exercise_id) }}">Cancel</a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ s.reps }}</td>
+
+                            <td>
+                                {% if s.weight == 0 %}
+                                    Bodyweight
+                                {% else %}
+                                    {{ num(s.weight) }} lbs
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a class="btn-edit"
+                                   href="{{ url_for('workout_details', workout_id=workout[0], edit_exercise=ex.exercise_id, edit_set=s.set_number, _anchor='ex-' ~ ex.exercise_id) }}">Edit</a>
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_set', workout_id=workout[0]) }}"
+                                      class="inline-form"
+                                      onsubmit="return confirm('Delete this set?')">
+                                    <input type="hidden" name="exercise_id" value="{{ ex.exercise_id }}">
+                                    <input type="hidden" name="set_number" value="{{ s.set_number }}">
+                                    <button type="submit" class="btn-delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% endif %}
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty-row">
+                                No sets logged for this exercise.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        {% else %}
+
+        <div class="empty-state">
+            <p>No exercises in this workout yet.</p>
+            <a class="view-button" href="/add_workout">
+                Add an Exercise
+            </a>
+        </div>
+
+        {% endfor %}
+
+        {# The empty state already links to Add Workout #}
+        {% if exercises %}
+        <a class="view-button add-set-link" href="/add_workout">
+            Add a Set
+        </a>
+        {% endif %}
+
+    </main>
+
+</body>
+</html>
