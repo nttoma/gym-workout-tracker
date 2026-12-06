@@ -17,16 +17,29 @@
     <nav>
         <div class="logo">Gym Tracker</div>
 
-        <div>
+        <div class="nav-links">
             <a href="/dashboard">Dashboard</a>
             <a href="/history">History</a>
             <a href="/add_workout" class="active">Add Workout</a>
+
+            <span class="user-name">
+                {{ session['user_name'] }}
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="logout-form">
+
+                <button type="submit">Logout</button>
+
+            </form>
         </div>
     </nav>
 
     <main class="container">
 
         <h1>Log Your Workout</h1>
+
         <p class="subtitle">
             Create a workout or record a new exercise set.
         </p>
@@ -35,26 +48,29 @@
 
             <div class="form-card">
                 <h2>Add Workout</h2>
+
                 <p class="subtitle">
                     Create a new training session.
                 </p>
 
                 <form method="POST" action="/add_workout">
 
-                    <label>Workout Name</label>
-                    <input type="text" name="name"
+                    <label for="name">Workout Name</label>
+                    <input type="text" id="name" name="name"
                            placeholder="Push Day"
                            maxlength="128" required>
 
-                    <label>Date</label>
-                    <input type="date" name="date" required>
+                    <label for="date">Date</label>
+                    <input type="date" id="date"
+                           name="date" required>
 
-                    <label>Duration (minutes)</label>
-                    <input type="number" name="duration"
+                    <label for="duration">Duration (minutes)</label>
+                    <input type="number" id="duration"
+                           name="duration"
                            min="0" placeholder="60">
 
-                    <label>Notes</label>
-                    <textarea name="notes"
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes"
                               placeholder="Optional notes"></textarea>
 
                     <button type="submit">Create Workout</button>
@@ -64,42 +80,72 @@
 
             <div class="form-card">
                 <h2>Add Set</h2>
+
                 <p class="subtitle">
                     Record a set in your workout.
                 </p>
 
+                {% if workouts and exercises %}
+
                 <form method="POST" action="/add_set">
 
-                    <label>Workout</label>
-                    <select name="workout_id" required>
+                    <label for="workout_id">Workout</label>
+
+                    <select id="workout_id"
+                            name="workout_id" required>
+
                         {% for workout in workouts %}
                         <option value="{{ workout[0] }}">
                             {{ workout[1] }} - {{ workout[2] }}
                         </option>
                         {% endfor %}
+
                     </select>
 
-                    <label>Exercise</label>
-                    <select name="exercise_id" required>
+                    <label for="exercise_id">Exercise</label>
+
+                    <select id="exercise_id"
+                            name="exercise_id" required>
+
                         {% for exercise in exercises %}
                         <option value="{{ exercise[0] }}">
                             {{ exercise[1] }}
                         </option>
                         {% endfor %}
+
                     </select>
 
-                    <label>Repetitions</label>
-                    <input type="number" name="reps"
-                           min="0" required placeholder="8">
+                    <label for="reps">Repetitions</label>
 
-                    <label>Weight (lbs)</label>
-                    <input type="number" name="weight"
+                    <input type="number" id="reps"
+                           name="reps" min="0"
+                           required placeholder="8">
+
+                    <label for="weight">Weight (lbs)</label>
+
+                    <input type="number" id="weight"
+                           name="weight"
                            min="0" max="9999.99" step="0.01"
                            required placeholder="185">
 
                     <button type="submit">Add Set</button>
 
                 </form>
+
+                {% elif not workouts %}
+
+                <p class="subtitle">
+                    Create a workout before adding any sets.
+                </p>
+
+                {% else %}
+
+                <p class="subtitle">
+                    No exercises are currently available.
+                </p>
+
+                {% endif %}
+
             </div>
 
         </div>

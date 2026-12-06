@@ -14,16 +14,29 @@
     <nav>
         <div class="logo">Gym Tracker</div>
 
-        <div>
+        <div class="nav-links">
             <a href="/dashboard">Dashboard</a>
-            <a href="/add_workout">Add Workout</a>
             <a href="/history" class="active">History</a>
+            <a href="/add_workout">Add Workout</a>
+
+            <span class="user-name">
+                {{ session['user_name'] }}
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="logout-form">
+
+                <button type="submit">Logout</button>
+
+            </form>
         </div>
     </nav>
 
     <main class="container">
 
         <h1>Workout History</h1>
+
         <p class="subtitle">
             Review your previous training sessions.
         </p>
@@ -37,6 +50,7 @@
 
             <div class="stat-card">
                 <p>Latest Workout</p>
+
                 <h2>
                     {% if workouts %}
                         {{ workouts[0][2].strftime('%b %d, %Y') }}
@@ -62,11 +76,17 @@
                 </thead>
 
                 <tbody>
-                    {% for workout in workouts %}
-                    <tr>
-                        <td><strong>{{ workout[1] }}</strong></td>
 
-                        <td>{{ workout[2].strftime('%b %d, %Y') }}</td>
+                    {% for workout in workouts %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ workout[1] }}</strong>
+                        </td>
+
+                        <td>
+                            {{ workout[2].strftime('%b %d, %Y') }}
+                        </td>
 
                         <td>
                             {% if workout[3] is not none %}
@@ -89,12 +109,19 @@
                     </tr>
 
                     {% else %}
+
                     <tr>
                         <td colspan="5">
                             No workouts found.
+                            <a class="view-button"
+                               href="/add_workout">
+                                Create a Workout
+                            </a>
                         </td>
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
             </table>
 

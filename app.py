@@ -1,19 +1,89 @@
-from flask import Flask, render_template, url_for, redirect, request
+from flask import Flask, render_template, url_for, redirect, request, session
 from db import get_db_connection
+import os
+import secrets
+import bcrypt
 
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
+
+# Home page
 @app.route('/')
 def index():
-  return redirect(url_for('dashboard'))
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    return redirect(url_for('dashboard'))
 
 
+# Login
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+
+    if request.method == 'POST':
+        email = request.form['email'].strip()
+        password = request.form['password']
+
+        conn = get_db_connection()
+        cur = conn.cursor()
+
+        cur.execute("""
+            SELECT u_user_id, u_name, u_password
+            FROM Users
+            WHERE u_email = %s
+        """, (email,))
+
+        user = cur.fetchone()
+
+        cur.close()
+        conn.close()
+
+        if user:
+            try:
+                if bcrypt.checkpw(
+                    password.encode('utf-8'),
+                    user[2].encode('utf-8')
+                ):
+                    session.clear()
+                    session['user_id'] = user[0]
+                    session['user_name'] = user[1]
+
+                    return redirect(url_for('dashboard'))
+
+            except ValueError:
+                pass
+
+        error = 'Invalid email or password.'
+
+    return render_template('login.html', error=error)
+
+
+# Logout
+@app.route('/logout', methods=['POST'])
+def logout():
+    session.clear()
+    return redirect(url_for('login'))
+
+
+# Dashboard
 @app.route('/dashboard')
 def dashboard():
-  return render_template('dashboard.html')
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
 
+    return render_template('dashboard.html')
+
+
+# Workout History
 @app.route('/history')
 def history():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    user_id = session['user_id']
+
     conn = get_db_connection()
     cur = conn.cursor()
 
@@ -23,7 +93,7 @@ def history():
         FROM Workout
         WHERE w_user_id = %s
         ORDER BY w_date DESC
-    """, (1,))
+    """, (user_id,))
 
     workouts = cur.fetchall()
 
@@ -33,9 +103,13 @@ def history():
     return render_template('history.html', workouts=workouts)
 
 
+# Add Workout
 @app.route('/add_workout', methods=['GET', 'POST'])
 def add_workout():
-    user_id = 1  # Temporary until login is implemented
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    user_id = session['user_id']
 
     conn = get_db_connection()
     cur = conn.cursor()
@@ -87,9 +161,13 @@ def add_workout():
     )
 
 
+# Add Exercise Set
 @app.route('/add_set', methods=['POST'])
 def add_set():
-    user_id = 1  # Temporary until login is implemented
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    user_id = session['user_id']
 
     workout_id = request.form['workout_id']
     exercise_id = request.form['exercise_id']
@@ -99,7 +177,7 @@ def add_set():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    # Check that the workout belongs to the user
+    # Check that the workout belongs to the logged-in user
     cur.execute("""
         SELECT w_workout_id
         FROM Workout
@@ -153,4 +231,4 @@ def add_set():
 
 
 if __name__ == '__main__':
-  app.run()
+    app.run()

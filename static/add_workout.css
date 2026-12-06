@@ -10,6 +10,7 @@
     border: 1px solid #303640;
     border-radius: 10px;
     padding: 28px;
+    min-width: 0;
 }
 
 .form-card h2 {
@@ -48,7 +49,22 @@ input:focus,
 select:focus,
 textarea:focus {
     outline: none;
-    border-color: #ff785f;
+    border-color: #4ade80;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.15);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #6b7280;
+}
+
+select {
+    cursor: pointer;
+}
+
+select option {
+    background-color: #1b2028;
+    color: #f3f4f6;
 }
 
 textarea {
@@ -57,7 +73,7 @@ textarea {
 }
 
 button {
-    background-color: #ff785f;
+    background-color: #4ade80;
     color: #101318;
     border: none;
     border-radius: 6px;
@@ -69,7 +85,7 @@ button {
 }
 
 button:hover {
-    background-color: #ff947f;
+    background-color: #86efac;
 }
 
 @media (max-width: 750px) {
