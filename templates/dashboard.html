@@ -1,9 +1,77 @@
-{% extends "base.html" %}
 
-{% block title %}Dashboard{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Gym Tracker</title>
 
-{% block content %}
-  <h2>Welcome, {{ User }}</h2>
-  <p>Total Number of Workouts: {{ num_workouts }}</p>
-  <p>Latest Workout: </p>
-{% endblock %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='history.css') }}">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Gym Tracker</div>
+
+        <div class="nav-links">
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/history">History</a>
+            <a href="/add_workout">Add Workout</a>
+
+            <span class="user-name">
+                {{ session['user_name'] }}
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="logout-form">
+
+                <button type="submit">Logout</button>
+
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+      <h1>Welcome,  {{ session['user_name'] }}</h1>
+
+      <div class="stats">
+
+            <div class="stat-card">
+                <p>Total Workouts</p>
+                <h2>{{ workouts | length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Latest Workout</p>
+
+                <h2>
+                    {% if workouts %}
+                        {{ workouts[0][0].strftime('%b %d, %Y') }}
+                    {% else %}
+                        None
+                    {% endif %}
+                </h2>
+            </div>
+        </div>
+
+        <div class="stats">
+
+          <div class="stat-card">
+                <p>Joined</p>
+                <h2>{{ date.strftime('%b %d, %Y') }}</h2>
+            </div>
+
+
+          <div class="stat-card">
+                <p>Favorite Exercise</p>
+                <h2>{{ favorite or 'None' }}</h2>
+          </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

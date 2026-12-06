@@ -73,7 +73,48 @@ def dashboard():
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
-    return render_template('dashboard.html')
+    user_id = session['user_id']
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+                SELECT u_creation_date
+                FROM Users
+                WHERE u_user_id = %s
+            """, (user_id,))
+
+    date = cur.fetchone()[0]
+
+    # Retrieves exercise most often added to workouts
+    cur.execute("""
+                SELECT e.e_name
+                FROM Workout w
+                JOIN WorkoutExercise we ON we.we_workout_id = w.w_workout_id
+                JOIN Exercise e ON e.e_exercise_id = we.we_exercise_id
+                WHERE w.w_user_id = %s
+                GROUP BY e.e_exercise_id
+                ORDER BY COUNT(*) DESC
+                LIMIT 1
+            """, (user_id,))
+    
+    row = cur.fetchone()
+    favorite = row[0] if row else None
+
+    cur.execute("""
+            SELECT w_date
+            FROM Workout
+            WHERE w_user_id = %s
+            ORDER BY w_date DESC
+        """, (user_id,))
+
+    workouts = cur.fetchall()
+
+    cur.close()
+    conn.close()
+
+    return render_template('dashboard.html', date=date, workouts=workouts, 
+                           favorite=favorite)
 
 
 # Workout History
